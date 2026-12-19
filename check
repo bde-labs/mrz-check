@@ -1,0 +1,37 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+python3 -B - <<'PY'
+import os
+import sys
+
+for root, dirs, files in os.walk('.', topdown=True, followlinks=False):
+    for name in dirs + files:
+        path = os.path.join(root, name)
+        if os.path.islink(path):
+            sys.exit('symlink: ' + path)
+        if name == '__pycache__' and os.path.isdir(path):
+            sys.exit('bytecode directory: ' + path)
+    if root == '.' and '.git' in dirs:
+        dirs.remove('.git')
+    for name in files:
+        path = os.path.join(root, name)
+        with open(path, 'rb') as source:
+            data = source.read()
+        if b'\x00' in data:
+            sys.exit('NUL in: ' + path)
+        try:
+            data.decode('utf-8')
+        except UnicodeDecodeError:
+            sys.exit('invalid UTF-8: ' + path)
+PY
+python3 -B -m unittest discover -s tests -t .
+python3 -B -m mrz_check samples/clean.txt
+python3 -B -m mrz_check.cli samples/clean.txt
+status=0
+python3 -B -m mrz_check samples/failing.txt || status=$?
+[ "$status" -eq 1 ]
+status=0
+python3 -B -m mrz_check || status=$?
+[ "$status" -eq 2 ]
