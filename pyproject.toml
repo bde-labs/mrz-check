@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mrz-check"
+version = "0.1.0"
+description = "Check one saved MRZ data element by its check digit."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+dependencies = []
+keywords = ["mrz", "check-digit", "machine-readable", "remainder", "filler", "offline", "validator"]
+
+[project.scripts]
+mrz-check = "mrz_check.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bde-labs/mrz-check"
+Issues = "https://github.com/bde-labs/mrz-check/issues"
+
+[tool.setuptools]
+packages = ["mrz_check"]
